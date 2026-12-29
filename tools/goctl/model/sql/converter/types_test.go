@@ -7,6 +7,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/zeromicro/ddl-parser/parser"
+	"github.com/zeromicro/go-zero/tools/goctl/pkg/env"
 )
 
 func TestConvertDataType(t *testing.T) {
@@ -111,6 +112,13 @@ func TestConvertStringDataType(t *testing.T) {
 }
 
 func TestConvertDataTypeWithPartialTypesMap(t *testing.T) {
+	// env.Set removes the key on cleanup, so put the previous value back afterwards.
+	experimental := env.Get(env.GoctlExperimental)
+	t.Cleanup(func() {
+		env.Set(new(testing.T), env.GoctlExperimental, experimental)
+	})
+	env.Set(t, env.GoctlExperimental, env.ExperimentalOn)
+
 	dir := t.TempDir()
 	assert.NoError(t, os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module example\n"), 0o644))
 	assert.NoError(t, os.WriteFile(filepath.Join(dir, "goctl.yaml"), []byte(`model:
